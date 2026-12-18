@@ -1,0 +1,15 @@
+# CI changes only newTag, one commit per release (.github/workflows/gitops-bump.yml)
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: churn
+resources:
+  - namespace.yaml
+  - deployment.yaml
+  - service.yaml
+  - hpa.yaml
+  - gateway.yaml
+  - servicemonitor.yaml
+images:
+  - name: churn-api
+    newName: ghcr.io/mohammadomari2005-dev/ai381-lab5
+    newTag: 4e50bc2   # the image ci publishes from the first push to main
