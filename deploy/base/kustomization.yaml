@@ -12,4 +12,4 @@ resources:
 images:
   - name: churn-api
     newName: ghcr.io/mohammadomari2005-dev/ai381-lab5
-    newTag: set-by-first-ci-run   # replaced by gitops-bump after ci publishes the first image
+    newTag: 4e50bc2   # the image ci publishes from the first push to main
