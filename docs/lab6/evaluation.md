@@ -6,15 +6,24 @@ Golden set: `llm/eval/golden.jsonl`, 24 questions (6 in Arabic): 19 answered fro
 | Model | Questions | Exact match | Judge | English (exact / judge) | Arabic (exact / judge) |
 |---|---|---|---|---|---|
 | qwen3:4b-instruct, laptop GPU | 24 | 100% | 96% | 100% / 100% | 100% / 83% |
-| qwen2.5:3b, cloud size (the model CI uses) | 22 | 86% | 84% | 94% / 100% | 67% / 42% |
+| qwen2.5:3b, cloud-size container on the laptop | 22 | 86% | 84% | 94% / 100% | 67% / 42% |
 
 The second run skips the 2 tool questions, as CI does. Each model grades its own answers. After the run, `"no."` was added to the
 accepted answers of q19, because "No." is a correct answer; the exact-match rates above are recomputed with that change.
 
-## The threshold: 0.75
+## The threshold: 0.70
 
-The CI model scores 86% exact match and 84% from the judge. One question is worth about 4.5 points, so 0.75 leaves room for about two
-questions to go wrong between runs, and still fails if a change breaks more than that. At 0.99 the gate fails.
+The gate runs in CI, so the threshold is based on the score measured there, not on the laptop.
+
+| Where qwen2.5:3b ran | Exact match | Judge | English exact | Arabic exact |
+|---|---|---|---|---|
+| Laptop, cloud-size container | 86% (19 of 22) | 84% | 94% | 67% |
+| GitHub Actions runner (pull request #2) | 77% (17 of 22) | 82% | 88% | 50% |
+
+The same model and questions scored lower in CI: q01 and q15 also failed exact match there. The first threshold was 0.75, chosen from
+the laptop score. In CI that passed, but one more wrong answer (16 of 22, 73%) would have failed it. At 0.70 one more wrong answer
+still passes and two more (15 of 22, 68%) fail, so the gate allows for small differences between runs but catches a real drop.
+At 0.99 the gate fails.
 
 ## What the results show
 
@@ -29,7 +38,7 @@ questions to go wrong between runs, and still fails if a change breaks more than
 
 ## Every question (exact match / judge)
 
-| Id | Lang | Type | qwen3:4b (GPU) | qwen2.5:3b (CI) | Answer from qwen2.5:3b |
+| Id | Lang | Type | qwen3:4b (GPU) | qwen2.5:3b (laptop) | Answer from qwen2.5:3b (laptop) |
 |---|---|---|---|---|---|
 | q01 | en | rag | yes / 1 | yes / 1 | The Fiber 100 plan costs 25 JOD per month. [01_plans.md] |
 | q02 | en | rag | yes / 1 | yes / 1 | The DSL plan offers speeds up to 24 Mbps. [01_plans.md] |
