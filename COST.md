@@ -72,3 +72,41 @@ Container Apps has its own built-in metrics in Azure Monitor. Adding managed Pro
 - AKS pricing (Free and Standard tiers): https://azure.microsoft.com/en-us/pricing/details/kubernetes-service/
 - Load Balancer pricing: https://azure.microsoft.com/en-us/pricing/details/load-balancer/
 - Container Apps pricing and free grant: https://azure.microsoft.com/en-us/pricing/details/container-apps/ and https://learn.microsoft.com/en-us/azure/container-apps/billing
+
+---
+
+# Lab 6: what the LLM costs
+
+Measured on 25 December 2026 with `python -m llm.benchmark` (8 requests per level, up to 128 tokens each).
+
+| Where | Model | Concurrency | TTFT median (s) | TTFT worst (s) | Tokens/s (all requests) | Cost while running | $ per 1M generated tokens |
+|---|---|---|---|---|---|---|---|
+| Laptop, GPU (RTX 5060 Ti, 16 GB) | qwen3:4b-instruct | 1 | 0.02 | 0.04 | 122.9 | electricity only | not priced |
+| Laptop, GPU (RTX 5060 Ti, 16 GB) | qwen3:4b-instruct | 4 | 0.06 | 0.10 | 309.2 | electricity only | not priced |
+| Cloud size, 2 vCPU / 4 GiB (container on the laptop, Option B) | qwen2.5:3b | 1 | 0.18 | 0.20 | 7.4 | $0.216 per hour | **8.11** |
+| Cloud size, 2 vCPU / 4 GiB (container on the laptop, Option B) | qwen2.5:3b | 4 | 15.41 | 16.42 | 12.7 | $0.216 per hour | **4.74** |
+
+- **Price used:** Azure Container Apps, Consumption plan, active rate: (2 vCPU × $0.000024 + 4 GiB × $0.000003) × 3600 s =
+  **$0.216 per hour**. The free monthly grant is not subtracted.
+- **Formula:** price per hour ÷ (tokens per second × 3600) × 1,000,000. Example: 0.216 ÷ (12.7 × 3600) × 1,000,000 ≈ $4.7.
+- **The two rows are not a pure hardware comparison:** the laptop runs a different model on a GPU. A cloud vCPU may also be
+  slower than one of this laptop's cores.
+- **Concurrency on CPU:** four requests at once make each token cheaper ($4.74 instead of $8.11), but the server works on only
+  two at a time (`OLLAMA_NUM_PARALLEL=2`), so the others wait: the median time to first token rises from 0.18 s to 15.41 s.
+
+## Cold start
+
+With the image already on disk, the server answered `/v1/models` after 1.5 s, and the first real answer took another 5.7 s
+while the model loaded into memory. Scale to zero costs nothing while idle, but the first request waits for the cold start;
+in a real cloud the platform may also have to pull the image (about 5 GB compressed), which these numbers do not include.
+
+## When is a hosted API cheaper?
+
+A hosted API is cheaper at any traffic this server can handle: OpenRouter is listed with a larger Qwen model (Qwen3 8B) at about $0.12 per 1M
+input and $0.46 per 1M output tokens, about 10 times less than our best case of $4.74, and we only reach $4.74 when the
+server is busy every second. Kept on all month, this server costs about $158 (0.216 × 730 h) whether or not anyone uses it.
+Running our own makes sense for other reasons: data that must not leave our infrastructure, a fixed model version, or a GPU
+that is kept busy.
+
+Source for the hosted price: https://llmapipricing.com/qwen-api-pricing/ (OpenRouter listing; other sites show different prices,
+so check the provider's page before quoting it).
