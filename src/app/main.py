@@ -4,7 +4,7 @@
 
 /health   which model is running (Lab 1 Twist 3, Lab 3 lineage)
 /predict  a churn probability for one customer (Lab 2)
-/metrics  Prometheus metrics: requests, latency, errors, predictions (Lab 5)
+/metrics  Prometheus metrics: requests, latency, errors, predictions (Lab 5, released through GitOps)
 """
 
 import json
