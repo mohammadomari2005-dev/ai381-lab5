@@ -12,6 +12,11 @@ spec:
   destination:
     server: https://kubernetes.default.svc
     namespace: churn
+  # The HPA owns the replica count: without this, selfHeal would keep resetting it to 2 during load.
+  ignoreDifferences:
+    - group: apps
+      kind: Deployment
+      jsonPointers: [/spec/replicas]
   syncPolicy:
     automated: {prune: true, selfHeal: true}
-    syncOptions: ["CreateNamespace=true"]
+    syncOptions: ["CreateNamespace=true", "RespectIgnoreDifferences=true"]
