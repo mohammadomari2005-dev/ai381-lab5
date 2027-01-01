@@ -1,7 +1,7 @@
 apiVersion: argoproj.io/v1alpha1
 kind: Application
 metadata:
-  name: churn-api
+  name: churn-api-lab5   # not "churn-api": that name is taken by the course project app on this cluster
   namespace: argocd
 spec:
   project: default
