@@ -12,4 +12,4 @@ resources:
 images:
   - name: churn-api
     newName: ghcr.io/mohammadomari2005-dev/ai381-lab5
-    newTag: 4e50bc2   # the image ci publishes from the first push to main
+    newTag: this-tag-does-not-exist
