@@ -12,4 +12,4 @@ resources:
 images:
   - name: churn-api
     newName: ghcr.io/mohammadomari2005-dev/ai381-lab5
-    newTag: 67f657d
+    newTag: 613d19d
