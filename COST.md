@@ -1,8 +1,8 @@
 # COST.md · what this deployment would cost on Azure
 
-> **DRAFT.** Before submitting, check each price in the Azure pricing calculator
-> (azure.microsoft.com → Pricing calculator) and update the **Checked** column.
-> Region: **East US**, pay-as-you-go, USD, 730 hours per month, no reservations or savings plans.
+> Prices checked on 1 January 2027 against the Azure Retail Prices API (prices.azure.com), which serves the
+> same list prices as the pricing calculator. Region: **East US**, pay-as-you-go, USD, 730 hours per month,
+> no reservations or savings plans.
 
 ## What we are pricing
 
@@ -16,19 +16,19 @@ The same setup that runs on minikube:
 
 | Item | Choice | Unit price | Per month | Checked |
 |---|---|---|---|---|
-| Control plane | Free tier (no SLA) | $0 | $0.00 | ☐ |
-| Nodes | 2 × Standard_B2s (2 vCPU, 4 GiB), Linux | ≈ $0.0416 / hour each | ≈ $60.74 | ☐ |
-| Node OS disks | 2 × 128 GiB Premium SSD (P10), the AKS default | ≈ $19.71 each | ≈ $39.42 | ☐ |
-| Load balancer | Standard, up to 5 rules | $0.025 / hour + $0.005 / GB | ≈ $18.25 | ☐ |
-| Public IP | 1 Standard static IPv4 | ≈ $0.005 / hour | ≈ $3.65 | ☐ |
-| Monitoring | Prometheus + Grafana in the cluster (uses node capacity); Azure Monitor managed Prometheus for a small metric volume | ≈ $0.16 per 10M samples ingested | ≈ $3.00 | ☐ |
+| Control plane | Free tier (no SLA) | $0 | $0.00 | ☑ |
+| Nodes | 2 × Standard_B2s (2 vCPU, 4 GiB), Linux | $0.0416 / hour each | $60.74 | ☑ |
+| Node OS disks | 2 × 128 GiB Premium SSD (P10), the AKS default | $19.71 / month each | $39.42 | ☑ |
+| Load balancer | Standard, up to 5 rules | $0.025 / hour + $0.005 / GB | $18.25 | ☑ |
+| Public IP | 1 Standard static IPv4 | $0.005 / hour | $3.65 | ☑ |
+| Monitoring | Prometheus + Grafana in the cluster (uses node capacity); Azure Monitor managed Prometheus for a small metric volume | $0.16 per 10M samples ingested | ≈ $3.00 (assumes about 1,000 series every 15 s, ≈ 175M samples a month) | ☑ |
 | **Total** | | | **≈ $125** | |
 
 **Notes**
 
-- **If you need an SLA:** the Standard tier adds **$0.10 per cluster per hour (≈ $73)**, bringing the total to **≈ $198 per month**.
-- **Memory is tight:** two B2s nodes give 8 GiB in total. That is just enough for the app, Argo CD, Envoy Gateway and kube-prometheus-stack. With `Standard_B2ms` (8 GiB each, ≈ $0.083 per hour), the nodes alone cost ≈ $121.
-- **Smaller disks save money:** 30 GiB Standard SSD disks would bring the disk line down to about $5.
+- **If you need an SLA:** the Standard tier adds **$0.10 per cluster per hour ($73)**, bringing the total to **≈ $198 per month**.
+- **Memory is tight:** two B2s nodes give 8 GiB in total. That is just enough for the app, Argo CD, Envoy Gateway and kube-prometheus-stack. With `Standard_B2ms` (8 GiB each, $0.0832 per hour), the nodes alone cost $121.47.
+- **Smaller disks save money:** 32 GiB Standard SSD disks (E4, $2.40 per month each) would bring the disk line down to $4.80.
 - **The cost is fixed:** you pay it even if nobody calls `/predict`.
 
 ## Option B: Azure Container Apps, scaled to zero
@@ -37,15 +37,15 @@ The same image runs as one container app with 0.5 vCPU and 1 GiB, scaling from 0
 
 | Item | Unit price | Free grant per month | Per month | Checked |
 |---|---|---|---|---|
-| vCPU (active) | ≈ $0.000024 per vCPU-second | 180,000 vCPU-seconds | see the scenarios below | ☐ |
-| Memory (active) | ≈ $0.000003 per GiB-second | 360,000 GiB-seconds | see the scenarios below | ☐ |
-| Requests | ≈ $0.40 per million | 2 million | $0.00 | ☐ |
-| Environment, ingress, load balancer | included in the Consumption plan | | $0.00 | ☐ |
+| vCPU (active) | $0.000024 per vCPU-second (idle: $0.000003) | 180,000 vCPU-seconds | see the scenarios below | ☑ |
+| Memory (active) | $0.000003 per GiB-second (idle: the same) | 360,000 GiB-seconds | see the scenarios below | ☑ |
+| Requests | $0.40 per million | 2 million | $0.00 | ☑ |
+| Environment, ingress, load balancer | included in a Consumption-only environment | | $0.00 | ☑ |
 
 | Scenario | Usage | Per month |
 |---|---|---|
 | **Scaled to zero, about 2 busy hours a day** (60 hours a month) | 108,000 vCPU-seconds and 216,000 GiB-seconds, both inside the free grant | **≈ $0** |
-| **Always on, minimum of 1 replica** | (1,296,000 − 180,000) × $0.000024 + (2,592,000 − 360,000) × $0.000003 | **≈ $34** (less once idle replicas get the lower idle rate) |
+| **Always on, minimum of 1 replica** | (1,296,000 − 180,000) × $0.000024 + (2,592,000 − 360,000) × $0.000003 | **≈ $33.48** (less when the replica is idle: idle vCPU costs $0.000003 instead of $0.000024) |
 
 Container Apps has its own built-in metrics in Azure Monitor. Adding managed Prometheus and Grafana would cost about the same small amount as in Option A.
 
@@ -69,6 +69,7 @@ Container Apps has its own built-in metrics in Azure Monitor. Adding managed Pro
 ## Sources
 
 - Azure pricing calculator: https://azure.microsoft.com/en-us/pricing/calculator/
+- Azure Retail Prices API (the numbers above): https://prices.azure.com/api/retail/prices
 - AKS pricing (Free and Standard tiers): https://azure.microsoft.com/en-us/pricing/details/kubernetes-service/
 - Load Balancer pricing: https://azure.microsoft.com/en-us/pricing/details/load-balancer/
 - Container Apps pricing and free grant: https://azure.microsoft.com/en-us/pricing/details/container-apps/ and https://learn.microsoft.com/en-us/azure/container-apps/billing
