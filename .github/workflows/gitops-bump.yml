@@ -14,7 +14,9 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
-          token: ${{ secrets.GITOPS_TOKEN || github.token }}
+          # A deploy key with write access to this repository only. The ruleset on main lets
+          # only deploy keys push directly; everything else needs a pull request and a green test.
+          ssh-key: ${{ secrets.GITOPS_DEPLOY_KEY }}
       - name: Point deploy/ at the new image
         run: |
           SHA="${{ github.event.workflow_run.head_sha }}"
